@@ -1,0 +1,29 @@
+[
+  {
+    "id": "3001",
+    "type": "PushEvent",
+    "created_at": "2026-03-18T17:00:00Z",
+    "repo": {
+      "name": "octo/example",
+      "url": "fixture://repos/octo/example"
+    },
+    "actor": {
+      "id": 7,
+      "login": "octocat",
+      "url": "fixture://actors/octocat"
+    },
+    "payload": {
+      "repository_id": 42,
+      "push_id": 9001,
+      "ref": "refs/heads/main",
+      "head": "abcdef1234567890",
+      "before": "1234567890abcdef",
+      "size": 1,
+      "commits": [
+        {
+          "message": "Fixture commit"
+        }
+      ]
+    }
+  }
+]

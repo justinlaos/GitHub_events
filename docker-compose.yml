@@ -1,0 +1,74 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: github_events_development
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d github_events_development"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &app_environment
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_USERNAME: postgres
+      DATABASE_PASSWORD: postgres
+      DATABASE_NAME: github_events_development
+      DATABASE_TEST_NAME: github_events_test
+      AUTO_PREPARE_DB: "1"
+      RAILS_ENV: development
+      RAILS_LOG_LEVEL: debug
+      RAILS_LOG_TO_STDOUT: "1"
+    command: ["bin/rails", "server", "-b", "0.0.0.0", "-p", "3000"]
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+      - rails_storage:/rails/storage
+
+  ingest:
+    build: .
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *app_environment
+    command: ["bin/rails", "ingest:run"]
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+      - rails_storage:/rails/storage
+
+  test:
+    build: .
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *app_environment
+      RAILS_ENV: test
+      RAILS_LOG_LEVEL: warn
+    command: ["bin/rails", "test"]
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+
+volumes:
+  bundle:
+  postgres_data:
+  rails_storage:

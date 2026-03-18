@@ -1,0 +1,7 @@
+{
+  "id": 7,
+  "login": "octocat",
+  "html_url": "https://github.com/octocat",
+  "avatar_url": "fixture://avatars/octocat.svg",
+  "type": "User"
+}

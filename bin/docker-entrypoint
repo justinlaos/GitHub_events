@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+
+rm -f /rails/tmp/pids/server.pid
+
+if [[ -n "${DATABASE_HOST:-}" ]]; then
+  echo "Waiting for PostgreSQL at ${DATABASE_HOST}:${DATABASE_PORT:-5432}..."
+  until pg_isready -h "${DATABASE_HOST}" -p "${DATABASE_PORT:-5432}" -U "${DATABASE_USERNAME:-postgres}" >/dev/null 2>&1; do
+    sleep 1
+  done
+fi
+
+if [[ "${AUTO_PREPARE_DB:-1}" == "1" ]]; then
+  echo "Preparing database for ${RAILS_ENV:-development}..."
+  bundle exec rails db:prepare
+fi
+
+echo "Executing: $*"
+exec "$@"

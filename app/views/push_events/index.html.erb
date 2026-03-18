@@ -1,0 +1,92 @@
+<% content_for :title, "Stored Push Events" %>
+
+<section class="space-y-6">
+  <div class="grid gap-4 md:grid-cols-3">
+    <div class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-panel">
+      <p class="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">Stored events</p>
+      <p class="mt-3 text-4xl font-black text-slate-950"><%= @push_events.size %></p>
+      <p class="mt-2 text-sm text-slate-600">Current page load capped at the most recent 100 push events.</p>
+    </div>
+    <div class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-panel">
+      <p class="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">Repositories</p>
+      <p class="mt-3 text-4xl font-black text-slate-950"><%= @push_events.map(&:repository_identifier).compact.uniq.count %></p>
+      <p class="mt-2 text-sm text-slate-600">Distinct repositories represented in this slice.</p>
+    </div>
+    <div class="rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-panel">
+      <p class="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">Actors</p>
+      <p class="mt-3 text-4xl font-black text-slate-950"><%= @push_events.map(&:actor_login).compact.uniq.count %></p>
+      <p class="mt-2 text-sm text-slate-600">Contributors visible in the current result set.</p>
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-[2rem] border border-slate-200 bg-white/95 shadow-panel">
+    <div class="border-b border-slate-200 px-6 py-5">
+      <h2 class="text-xl font-bold text-slate-950">Stored Push Events</h2>
+      <p class="mt-1 text-sm text-slate-600">Structured fields stay up front; raw payloads are one click away.</p>
+    </div>
+
+    <% if @push_events.any? %>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-left">
+          <thead class="bg-slate-50/80">
+            <tr class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+              <th class="px-6 py-4">GitHub ID</th>
+              <th class="px-6 py-4">Repository</th>
+              <th class="px-6 py-4">Actor</th>
+              <th class="px-6 py-4">Push</th>
+              <th class="px-6 py-4">Enrichment</th>
+              <th class="px-6 py-4">Ref</th>
+              <th class="px-6 py-4">Commits</th>
+              <th class="px-6 py-4">Occurred</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 bg-white">
+            <% @push_events.each do |event| %>
+              <tr class="align-top transition hover:bg-slate-50">
+                <td class="px-6 py-5">
+                  <%= link_to event.github_event_id, push_event_path(event.github_event_id), class: "font-semibold text-spruce hover:text-emerald-800" %>
+                </td>
+                <td class="px-6 py-5">
+                  <p class="font-semibold text-slate-900"><%= event.repository_name %></p>
+                  <p class="mt-1 text-xs text-slate-500">Repo ID <%= event.repository_identifier %></p>
+                </td>
+                <td class="px-6 py-5">
+                  <p class="font-medium text-slate-900"><%= event.actor_login %></p>
+                  <p class="mt-1 text-xs text-slate-500">Actor ID <%= event.actor_identifier %></p>
+                </td>
+                <td class="px-6 py-5 text-sm text-slate-700"><%= event.push_identifier %></td>
+                <td class="px-6 py-5">
+                  <% enrichment_classes = case event.enrichment_status
+                     when "completed" then "bg-emerald-100 text-emerald-800"
+                     when "deferred" then "bg-amber-100 text-amber-800"
+                     when "failed" then "bg-rose-100 text-rose-800"
+                     else "bg-slate-200 text-slate-700"
+                     end %>
+                  <span class="<%= "inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] #{enrichment_classes}" %>">
+                    <%= event.enrichment_status %>
+                  </span>
+                </td>
+                <td class="px-6 py-5">
+                  <span class="inline-flex rounded-full bg-tide px-3 py-1 text-xs font-semibold text-slate-700">
+                    <%= event.push_ref %>
+                  </span>
+                </td>
+                <td class="px-6 py-5">
+                  <span class="inline-flex rounded-full bg-orange-100 px-3 py-1 text-sm font-semibold text-amber-800">
+                    <%= event.commit_count %>
+                  </span>
+                </td>
+                <td class="px-6 py-5 text-sm text-slate-600"><%= event.event_created_at %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="px-6 py-12 text-center">
+        <p class="text-lg font-semibold text-slate-900">No push events stored yet.</p>
+        <p class="mt-2 text-sm text-slate-600">Run the ingester to populate the event feed.</p>
+      </div>
+    <% end %>
+  </div>
+</section>

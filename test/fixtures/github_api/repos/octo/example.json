@@ -1,0 +1,14 @@
+{
+  "id": 42,
+  "full_name": "octo/example",
+  "html_url": "https://github.com/octo/example",
+  "description": "Example repository",
+  "private": false,
+  "fork": false,
+  "language": "Ruby",
+  "stargazers_count": 12,
+  "forks_count": 3,
+  "watchers_count": 12,
+  "open_issues_count": 1,
+  "default_branch": "main"
+}
